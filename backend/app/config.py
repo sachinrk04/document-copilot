@@ -1,5 +1,7 @@
-from pydantic import Field, computed_field
+from pydantic import Field, computed_field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.database_url import normalize_database_url
 
 
 class Settings(BaseSettings):
@@ -20,6 +22,11 @@ class Settings(BaseSettings):
 
     # CORS origins for the API to allow requests from
     allowed_origins: str = Field(validation_alias="ALLOWED_ORIGINS")
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def validate_database_url(cls, value: str) -> str:
+        return normalize_database_url(value)
 
     @computed_field
     @property
