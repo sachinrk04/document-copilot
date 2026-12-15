@@ -20,7 +20,7 @@ export function LogoMark({ className }: LogoProps) {
 export function Logo({ className }: LogoProps) {
     return (
         <div className={cn('flex items-center gap-2.5', className)}>
-            <LogoMark />
+            {/* <LogoMark /> */}
             <div className="flex flex-col leading-none">
                 <span className="text-sm font-semibold tracking-tight text-foreground">
                     Document Copilot

@@ -7,6 +7,19 @@ export type CurrentUser = {
   email: string
 }
 
+export type ChatThread = {
+  id: string
+  title: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ChatUiMessage = {
+  id: string
+  role: "user" | "assistant" | "system"
+  parts: Array<{ type: string; text?: string }>
+}
+
 export const api = {
   get<T>(path: string, options?: Omit<RequestOptions, "body">): Promise<T> {
     return request<T>("GET", path, options)
@@ -30,5 +43,17 @@ export const api = {
 
   me(): Promise<CurrentUser> {
     return request<CurrentUser>("GET", "/me")
+  },
+
+  listThreads(): Promise<ChatThread[]> {
+    return request<ChatThread[]>("GET", "/chat/threads")
+  },
+
+  createThread(body?: { title?: string | null }): Promise<ChatThread> {
+    return request<ChatThread>("POST", "/chat/threads", { body: body ?? {} })
+  },
+
+  getMessages(threadId: string): Promise<ChatUiMessage[]> {
+    return request<ChatUiMessage[]>("GET", `/chat/threads/${threadId}/messages`)
   },
 }

@@ -63,10 +63,11 @@ async def get_anon_client() -> AsyncClient:
 
 async def create_user_client(access_token: str) -> AsyncClient:
     """Return a request-scoped client that enforces RLS for the authenticated user."""
-    return await acreate_client(
+    token = _normalize_access_token(access_token)
+    client = await acreate_client(
         settings.supabase_url,
         settings.supabase_anon_key,
-        options=_server_client_options(
-            access_token=_normalize_access_token(access_token),
-        ),
+        options=_server_client_options(access_token=token),
     )
+    client.postgrest.auth(token)
+    return client
