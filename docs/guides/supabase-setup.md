@@ -43,8 +43,12 @@ Keep `service_role` out of git, client bundles, and frontend env files.
 This app uses email auth only — no Google/SSO.
 
 1. Dashboard → **Authentication** → **Providers**.
-2. Leave **Email** enabled.
-3. For local dev, you may want **Authentication** → **Email** → disable "Confirm email" so sign-up works without inbox access (re-enable for production).
+2. Leave **Email** enabled. Do not enable Google or other SSO providers.
+3. For local dev, go to **Authentication** → **Providers** → **Email** and disable **Confirm email** so sign-up works without inbox access (re-enable for production).
+4. Dashboard → **Authentication** → **URL Configuration**:
+   - **Site URL:** `http://localhost:5173`
+   - **Redirect URLs:** add `http://localhost:5173/**`
+5. Copy the project URL and **anon** key into `frontend/.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). Never put the service-role key in the frontend.
 
 ## 5. Database schema management
 
