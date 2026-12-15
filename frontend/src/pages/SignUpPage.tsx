@@ -11,9 +11,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { supabase } from "@/lib/supabase"
 
-export function SignInPage() {
+export function SignUpPage() {
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -21,38 +22,50 @@ export function SignInPage() {
     const form = new FormData(event.currentTarget)
     const email = String(form.get("email") ?? "").trim()
     const password = String(form.get("password") ?? "")
+    const confirmPassword = String(form.get("confirmPassword") ?? "")
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.")
+      setInfo(null)
+      return
+    }
 
     setPending(true)
     setError(null)
+    setInfo(null)
 
-    try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    })
 
-      if (signInError) {
-        setError(signInError.message)
-        return
-      }
+    setPending(false)
 
-      navigate("/", { replace: true })
-    } catch {
-      setError(
-        "Can't reach Supabase. Check your internet connection, turn off DevTools offline mode, and open the app in Chrome or Safari (not an embedded preview).",
-      )
-    } finally {
-      setPending(false)
+    if (signUpError) {
+      setError(signUpError.message)
+      return
     }
+
+    if (!data.session) {
+      setInfo("Check your email to confirm your account, then sign in.")
+      return
+    }
+
+    navigate("/", { replace: true })
   }
 
   return (
     <main className="flex min-h-svh items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-medium tracking-tight text-foreground">Sign in</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-foreground">
+            Create an account
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Use your Document Copilot email and password.
+            Email and password only. No SSO.
           </p>
         </div>
 
@@ -74,22 +87,38 @@ export function SignInPage() {
                 id="password"
                 name="password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
+                required
+                minLength={6}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="confirmPassword">Confirm password</FieldLabel>
+              <Input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
                 required
                 minLength={6}
               />
             </Field>
             {error ? <FieldError>{error}</FieldError> : null}
+            {info ? (
+              <p className="text-sm text-muted-foreground" role="status">
+                {info}
+              </p>
+            ) : null}
             <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? "Signing in…" : "Sign in"}
+              {pending ? "Creating account…" : "Sign up"}
             </Button>
           </FieldGroup>
         </form>
 
         <p className="text-sm text-muted-foreground">
-          Need an account?{" "}
-          <Link to="/sign-up" className="text-foreground underline-offset-4 hover:underline">
-            Sign up
+          Already have an account?{" "}
+          <Link to="/login" className="text-foreground underline-offset-4 hover:underline">
+            Sign in
           </Link>
         </p>
       </div>
