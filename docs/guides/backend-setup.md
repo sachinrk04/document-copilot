@@ -92,3 +92,9 @@ From the repo root (stdlib-only script, no backend env needed):
 ```bash
 uv run data/download.py
 ```
+
+After converting to Markdown (`uv run data/convert_to_markdown.py`), load `source_documents` from `backend/`:
+
+```bash
+uv run python ingest/load_source_documents.py
+```
